@@ -18,6 +18,20 @@
   </description>
   <url type="homepage">https://github.com/hhsaraiv/despertar</url>
   <launchable type="desktop-id">io.github.hhsaraiv.Despertar.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Tela inicial</caption>
+      <image type="source" width="520" height="640">https://raw.githubusercontent.com/hhsaraiv/despertar/main/data/screenshots/1-inicio.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Aparelhos encontrados na rede local</caption>
+      <image type="source" width="520" height="640">https://raw.githubusercontent.com/hhsaraiv/despertar/main/data/screenshots/2-procurar.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Adicionar um computador pelo endereço MAC</caption>
+      <image type="source" width="520" height="640">https://raw.githubusercontent.com/hhsaraiv/despertar/main/data/screenshots/3-adicionar.png</image>
+    </screenshot>
+  </screenshots>
   <content_rating type="oars-1.1"/>
   <requires>
     <display_length compare="ge">360</display_length>
