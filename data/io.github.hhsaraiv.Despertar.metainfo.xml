@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.hhsaraiv.Despertar</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Despertar</name>
+  <summary>Ligue computadores pela rede</summary>
+  <developer id="io.github.hhsaraiv">
+    <name>hhsaraiv</name>
+  </developer>
+  <description>
+    <p>Envia o pacote Wake-on-LAN para ligar um computador e avisa quando ele responde na rede.</p>
+    <ul>
+      <li>Salve vários computadores pelo endereço MAC</li>
+      <li>Acompanhe se o computador ligou, com notificação</li>
+      <li>Procure na rede local o IP, o MAC e o nome dos aparelhos conectados ao roteador</li>
+    </ul>
+  </description>
+  <url type="homepage">https://github.com/hhsaraiv/despertar</url>
+  <launchable type="desktop-id">io.github.hhsaraiv.Despertar.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+  <releases>
+    <release version="1.0.0" date="2026-12-12"/>
+  </releases>
+</component>

@@ -1,0 +1,30 @@
+{
+  "id": "io.github.hhsaraiv.Despertar",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "50",
+  "sdk": "org.gnome.Sdk",
+  "command": "despertar",
+  "finish-args": [
+    "--share=network",
+    "--share=ipc",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri"
+  ],
+  "modules": [
+    {
+      "name": "despertar",
+      "buildsystem": "simple",
+      "build-commands": [
+        "install -Dm755 bin/despertar /app/bin/despertar",
+        "install -Dm644 -t /app/share/despertar/despertar src/despertar/*.py",
+        "install -Dm644 data/io.github.hhsaraiv.Despertar.desktop -t /app/share/applications",
+        "install -Dm644 data/io.github.hhsaraiv.Despertar.metainfo.xml -t /app/share/metainfo",
+        "install -Dm644 data/icons/io.github.hhsaraiv.Despertar.svg -t /app/share/icons/hicolor/scalable/apps"
+      ],
+      "sources": [
+        { "type": "dir", "path": "." }
+      ]
+    }
+  ]
+}

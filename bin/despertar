@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+import os
+import sys
+
+here = os.path.dirname(os.path.realpath(__file__))
+for candidate in (os.path.join(here, '..', 'src'), '/app/share/despertar'):
+    if os.path.isdir(os.path.join(candidate, 'despertar')):
+        sys.path.insert(0, os.path.abspath(candidate))
+        break
+
+from despertar.main import main  # noqa: E402
+
+sys.exit(main())
