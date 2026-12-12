@@ -1,0 +1,255 @@
+# Brazilian Portuguese translation for Despertar.
+# This file is distributed under the same license as the despertar package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: despertar 1.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/hhsaraiv/despertar/issues\n"
+"PO-Revision-Date: 2026-12-12 15:30+0000\n"
+"Last-Translator: hhsaraiv\n"
+"Language-Team: Brazilian Portuguese\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. Translators: button that sends the Wake-on-LAN packet
+#: src/despertar/main.py:117
+msgid "Wake"
+msgstr "Ligar"
+
+#: src/despertar/main.py:132 src/despertar/main.py:144
+msgid "On"
+msgstr "Ligado"
+
+#: src/despertar/main.py:134 src/despertar/main.py:147
+msgid "Off"
+msgstr "Desligado"
+
+#: src/despertar/main.py:157
+msgid "Edit Computer"
+msgstr "Editar computador"
+
+#: src/despertar/main.py:157 src/despertar/main.py:424
+msgid "Add Computer"
+msgstr "Adicionar computador"
+
+#: src/despertar/main.py:164 src/despertar/main.py:271
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/despertar/main.py:167
+msgid "Save"
+msgstr "Salvar"
+
+#: src/despertar/main.py:174
+msgid "The IP address is optional, but without it there is no way to know when the computer is on."
+msgstr "O IP é opcional, mas sem ele não dá para saber quando o computador ligou."
+
+#: src/despertar/main.py:176
+msgid "Name"
+msgstr "Nome"
+
+#: src/despertar/main.py:177
+msgid "MAC Address"
+msgstr "Endereço MAC"
+
+#: src/despertar/main.py:178
+msgid "IP Address (optional)"
+msgstr "Endereço IP (opcional)"
+
+#: src/despertar/main.py:190
+msgid "Advanced"
+msgstr "Avançado"
+
+#: src/despertar/main.py:191
+msgid "Broadcast Address (optional)"
+msgstr "Endereço de broadcast (opcional)"
+
+#: src/despertar/main.py:194
+msgid "UDP Port"
+msgstr "Porta UDP"
+
+#: src/despertar/main.py:195
+msgid "Usually 9 or 7"
+msgstr "Normalmente 9 ou 7"
+
+#: src/despertar/main.py:203
+msgid "Remove Computer"
+msgstr "Remover computador"
+
+#: src/despertar/main.py:239
+msgid "This looks like a random (private) MAC address. It may change, and Wake-on-LAN usually only works over a wired network card."
+msgstr "Este MAC parece ser aleatório (privado). Ele pode mudar, e o Wake-on-LAN costuma funcionar só pela placa de rede com cabo."
+
+#: src/despertar/main.py:243
+#, python-brace-format
+msgid "This MAC address is already saved as “{name}”."
+msgstr "Este MAC já está salvo como “{name}”."
+
+#: src/despertar/main.py:269
+#, python-brace-format
+msgid "Remove “{name}”?"
+msgstr "Remover “{name}”?"
+
+#: src/despertar/main.py:270
+msgid "You can add it again later."
+msgstr "Você pode adicioná-lo de novo depois."
+
+#: src/despertar/main.py:272
+msgid "Remove"
+msgstr "Remover"
+
+#: src/despertar/main.py:289 src/despertar/main.py:421
+#: src/despertar/main.py:438
+msgid "Search Network"
+msgstr "Procurar na rede"
+
+#: src/despertar/main.py:295
+msgid "Search Again"
+msgstr "Procurar novamente"
+
+#: src/despertar/main.py:301
+msgid "Searching for Devices…"
+msgstr "Procurando aparelhos…"
+
+#: src/despertar/main.py:302
+msgid "This takes a few seconds."
+msgstr "Isso leva alguns segundos."
+
+#: src/despertar/main.py:329
+msgid "Could Not Search"
+msgstr "Não foi possível procurar"
+
+#: src/despertar/main.py:334
+msgid "No Devices Found"
+msgstr "Nenhum aparelho encontrado"
+
+#: src/despertar/main.py:335
+msgid "Make sure the computer is on and connected to the same network, then try again."
+msgstr "Verifique se o computador está ligado e conectado à mesma rede, e tente de novo."
+
+#: src/despertar/main.py:345
+#, python-brace-format
+msgid "{count} device on {networks}"
+msgid_plural "{count} devices on {networks}"
+msgstr[0] "{count} aparelho em {networks}"
+msgstr[1] "{count} aparelhos em {networks}"
+
+#: src/despertar/main.py:347
+msgid "The computer must be on to show up here. Select it to save it. Prefer the address of the wired connection: Wake-on-LAN usually does not work over Wi-Fi."
+msgstr "O computador precisa estar ligado para aparecer aqui. Toque nele para salvar. Prefira o endereço da conexão com cabo: o Wake-on-LAN normalmente não funciona pelo Wi-Fi."
+
+#: src/despertar/main.py:366
+msgid "Saved"
+msgstr "Salvo"
+
+#: src/despertar/main.py:368
+msgid "Router"
+msgstr "Roteador"
+
+#: src/despertar/main.py:370
+msgid "Random MAC"
+msgstr "MAC aleatório"
+
+#: src/despertar/main.py:372
+msgid "No Ping"
+msgstr "Sem ping"
+
+#: src/despertar/main.py:422 src/despertar/main.py:440
+msgid "Add Manually"
+msgstr "Adicionar manualmente"
+
+#: src/despertar/main.py:426
+msgid "About Despertar"
+msgstr "Sobre o Despertar"
+
+#: src/despertar/main.py:428
+msgid "Main Menu"
+msgstr "Menu principal"
+
+#: src/despertar/main.py:433
+msgid "No Computers"
+msgstr "Nenhum computador"
+
+#: src/despertar/main.py:434
+msgid "Add a computer by its MAC address to wake it over the network, or search for the devices connected to your router."
+msgstr "Adicione um computador pelo endereço MAC para ligá-lo pela rede, ou procure os aparelhos conectados ao seu roteador."
+
+#: src/despertar/main.py:447
+msgid "Computers"
+msgstr "Computadores"
+
+#: src/despertar/main.py:448
+msgid "They must be on the same network, with Wake-on-LAN enabled."
+msgstr "Precisam estar na mesma rede, com o Wake-on-LAN ativado."
+
+#: src/despertar/main.py:478
+#, python-brace-format
+msgid "“{name}” added"
+msgstr "“{name}” adicionado"
+
+#: src/despertar/main.py:491
+#, python-brace-format
+msgid "“{name}” removed"
+msgstr "“{name}” removido"
+
+#: src/despertar/main.py:513
+msgid "Sending packet…"
+msgstr "Enviando pacote…"
+
+#: src/despertar/main.py:527
+#, python-brace-format
+msgid "Could not send the packet: {error}"
+msgstr "Não foi possível enviar o pacote: {error}"
+
+#: src/despertar/main.py:532
+#, python-brace-format
+msgid "Packet sent to “{name}”. Add its IP address to know when it is on."
+msgstr "Pacote enviado para “{name}”. Informe o IP para acompanhar se ligou."
+
+#: src/despertar/main.py:547
+#, python-brace-format
+msgid "“{name}” did not respond"
+msgstr "“{name}” não respondeu"
+
+#: src/despertar/main.py:548
+#, python-brace-format
+msgid "The packet was sent, but there was no response within {minutes} minute."
+msgid_plural "The packet was sent, but there was no response within {minutes} minutes."
+msgstr[0] "O pacote foi enviado, mas não houve resposta em {minutes} minuto."
+msgstr[1] "O pacote foi enviado, mas não houve resposta em {minutes} minutos."
+
+#: src/despertar/main.py:553
+#, python-brace-format
+msgid "Waking… {seconds} s"
+msgstr "Ligando… {seconds} s"
+
+#: src/despertar/main.py:567
+#, python-brace-format
+msgid "“{name}” is on"
+msgstr "“{name}” está ligado"
+
+#: src/despertar/main.py:568
+#, python-brace-format
+msgid "Responded at {ip} after {seconds} second."
+msgid_plural "Responded at {ip} after {seconds} seconds."
+msgstr[0] "Respondeu em {ip} depois de {seconds} segundo."
+msgstr[1] "Respondeu em {ip} depois de {seconds} segundos."
+
+#: src/despertar/main.py:642
+msgid "Wakes computers over the network with Wake-on-LAN and tells you when they respond."
+msgstr "Liga computadores pela rede com Wake-on-LAN e avisa quando eles respondem."
+
+#: src/despertar/network.py:144
+msgid "Invalid MAC address"
+msgstr "Endereço MAC inválido"
+
+#: src/despertar/network.py:181
+msgid "no destination available"
+msgstr "nenhum destino disponível"
+
+#: src/despertar/network.py:339
+msgid "No local IPv4 network found to search."
+msgstr "Nenhuma rede local IPv4 encontrada para procurar."

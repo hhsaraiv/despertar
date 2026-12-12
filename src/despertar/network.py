@@ -14,6 +14,7 @@ import struct
 import threading
 import time
 from dataclasses import dataclass, field
+from gettext import gettext as _
 
 # --- MAC -------------------------------------------------------------------
 
@@ -140,7 +141,7 @@ def read_arp_table():
 def magic_packet(mac):
     mac = normalize_mac(mac)
     if not mac:
-        raise ValueError('Endereço MAC inválido')
+        raise ValueError(_('Invalid MAC address'))
     return b'\xff' * 6 + bytes.fromhex(mac.replace(':', '')) * 16
 
 
@@ -177,7 +178,7 @@ def wake(mac, ip='', broadcast='', port=9, repeat=3):
             except OSError as e:
                 errors.append(f'{target}: {e.strerror or e}')
     if not sent:
-        raise OSError('; '.join(errors) or 'nenhum destino disponível')
+        raise OSError('; '.join(errors) or _('no destination available'))
     return sent
 
 
@@ -335,7 +336,7 @@ def scan(timeout=1.5):
     do roteador: IP, MAC e nome (quando o roteador/DNS informa)."""
     nets = list({n.network: n for n in reversed(local_networks()) if n.scannable}.values())[::-1]
     if not nets:
-        raise ScanError('Nenhuma rede local IPv4 encontrada para procurar.')
+        raise ScanError(_('No local IPv4 network found to search.'))
     local_ips = {n.address for n in local_networks()}
     targets = list(dict.fromkeys(
         str(h) for n in nets for h in n.network.hosts() if str(h) not in local_ips))

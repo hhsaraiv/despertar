@@ -1,7 +1,7 @@
 {
   "id": "io.github.hhsaraiv.Despertar",
   "runtime": "org.gnome.Platform",
-  "runtime-version": "50",
+  "runtime-version": "51",
   "sdk": "org.gnome.Sdk",
   "command": "despertar",
   "finish-args": [
@@ -18,12 +18,16 @@
       "build-commands": [
         "install -Dm755 bin/despertar /app/bin/despertar",
         "install -Dm644 -t /app/share/despertar/despertar src/despertar/*.py",
+        "for lang in $(cat po/LINGUAS); do install -d /app/share/locale/$lang/LC_MESSAGES && msgfmt -o /app/share/locale/$lang/LC_MESSAGES/despertar.mo po/$lang.po; done",
         "install -Dm644 data/io.github.hhsaraiv.Despertar.desktop -t /app/share/applications",
         "install -Dm644 data/io.github.hhsaraiv.Despertar.metainfo.xml -t /app/share/metainfo",
         "install -Dm644 data/icons/io.github.hhsaraiv.Despertar.svg -t /app/share/icons/hicolor/scalable/apps"
       ],
       "sources": [
-        { "type": "dir", "path": "." }
+        {
+          "type": "dir",
+          "path": "."
+        }
       ]
     }
   ]

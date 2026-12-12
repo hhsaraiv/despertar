@@ -4,35 +4,50 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Despertar</name>
-  <summary>Ligue computadores pela rede</summary>
+  <summary>Wake computers over the network</summary>
+  <summary xml:lang="pt-BR">Ligue computadores pela rede</summary>
   <developer id="io.github.hhsaraiv">
     <name>hhsaraiv</name>
   </developer>
   <description>
-    <p>Envia o pacote Wake-on-LAN para ligar um computador e avisa quando ele responde na rede.</p>
+    <p>Despertar sends a Wake-on-LAN magic packet to turn on a computer and tells you when it responds on the network.</p>
+    <p xml:lang="pt-BR">O Despertar envia o pacote Wake-on-LAN para ligar um computador e avisa quando ele responde na rede.</p>
     <ul>
-      <li>Salve vários computadores pelo endereço MAC</li>
-      <li>Acompanhe se o computador ligou, com notificação</li>
-      <li>Procure na rede local o IP, o MAC e o nome dos aparelhos conectados ao roteador</li>
+      <li>Save several computers by their MAC address</li>
+      <li xml:lang="pt-BR">Salve vários computadores pelo endereço MAC</li>
+      <li>Follow whether the computer turned on, with a notification</li>
+      <li xml:lang="pt-BR">Acompanhe se o computador ligou, com notificação</li>
+      <li>Search the local network for the IP address, MAC address and name of the devices connected to your router</li>
+      <li xml:lang="pt-BR">Procure na rede local o IP, o MAC e o nome dos aparelhos conectados ao roteador</li>
     </ul>
   </description>
   <url type="homepage">https://github.com/hhsaraiv/despertar</url>
+  <url type="bugtracker">https://github.com/hhsaraiv/despertar/issues</url>
+  <url type="vcs-browser">https://github.com/hhsaraiv/despertar</url>
+  <url type="translate">https://github.com/hhsaraiv/despertar/tree/main/po</url>
   <launchable type="desktop-id">io.github.hhsaraiv.Despertar.desktop</launchable>
   <screenshots>
     <screenshot type="default">
-      <caption>Tela inicial</caption>
+      <caption>Main window</caption>
+      <caption xml:lang="pt-BR">Tela inicial</caption>
       <image type="source" width="520" height="640">https://raw.githubusercontent.com/hhsaraiv/despertar/main/data/screenshots/1-inicio.png</image>
     </screenshot>
     <screenshot>
-      <caption>Aparelhos encontrados na rede local</caption>
+      <caption>Devices found on the local network</caption>
+      <caption xml:lang="pt-BR">Aparelhos encontrados na rede local</caption>
       <image type="source" width="520" height="640">https://raw.githubusercontent.com/hhsaraiv/despertar/main/data/screenshots/2-procurar.png</image>
     </screenshot>
     <screenshot>
-      <caption>Adicionar um computador pelo endereço MAC</caption>
+      <caption>Adding a computer by its MAC address</caption>
+      <caption xml:lang="pt-BR">Adicionar um computador pelo endereço MAC</caption>
       <image type="source" width="520" height="640">https://raw.githubusercontent.com/hhsaraiv/despertar/main/data/screenshots/3-adicionar.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
+  <branding>
+    <color type="primary" scheme_preference="light">#99c1f1</color>
+    <color type="primary" scheme_preference="dark">#1a5fb4</color>
+  </branding>
   <requires>
     <display_length compare="ge">360</display_length>
   </requires>
@@ -42,11 +57,23 @@
     <control>touch</control>
   </supports>
   <releases>
-    <release version="1.0.1" date="2026-12-12">
+    <release version="1.1.0" date="2026-12-12">
       <description>
-        <p>Adiciona capturas de tela.</p>
+        <p>English interface with Brazilian Portuguese translation.</p>
+        <p xml:lang="pt-BR">Interface em inglês com tradução para português do Brasil.</p>
       </description>
     </release>
-    <release version="1.0.0" date="2026-12-12"/>
+    <release version="1.0.1" date="2026-12-12">
+      <description>
+        <p>Added screenshots.</p>
+        <p xml:lang="pt-BR">Adiciona capturas de tela.</p>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-12-12">
+      <description>
+        <p>First release.</p>
+        <p xml:lang="pt-BR">Primeira versão.</p>
+      </description>
+    </release>
   </releases>
 </component>

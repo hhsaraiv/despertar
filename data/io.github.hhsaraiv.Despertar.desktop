@@ -1,11 +1,14 @@
 [Desktop Entry]
 Name=Despertar
 GenericName=Wake-on-LAN
-Comment=Ligue computadores pela rede
+GenericName[pt_BR]=Wake-on-LAN
+Comment=Wake computers over the network
+Comment[pt_BR]=Ligue computadores pela rede
 Exec=despertar
 Icon=io.github.hhsaraiv.Despertar
 Terminal=false
 Type=Application
 Categories=GTK;GNOME;Network;
-Keywords=wake;lan;wol;mac;ligar;servidor;rede;
+Keywords=wake;lan;wol;mac;magic;packet;power;server;network;
+Keywords[pt_BR]=wake;lan;wol;mac;ligar;acordar;servidor;rede;
 StartupNotify=true

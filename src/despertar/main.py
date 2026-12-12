@@ -1,4 +1,4 @@
-"""Despertar — liga computadores pela rede (Wake-on-LAN)."""
+"""Despertar — wake computers over the network (Wake-on-LAN)."""
 
 import json
 import os
@@ -6,6 +6,8 @@ import sys
 import threading
 import time
 from dataclasses import asdict, dataclass, field, fields
+from gettext import gettext as _
+from gettext import ngettext
 
 import gi
 
@@ -16,18 +18,18 @@ from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 from . import network  # noqa: E402
 
 APP_ID = 'io.github.hhsaraiv.Despertar'
-VERSION = '1.0.1'
-WAKE_TIMEOUT = 120    # segundos esperando o computador responder
-POLL_INTERVAL = 2     # segundos entre verificações enquanto liga
-STATUS_INTERVAL = 20  # segundos entre verificações de status em segundo plano
+VERSION = '1.1.0'
+WAKE_TIMEOUT = 120    # seconds to wait for the computer to answer
+POLL_INTERVAL = 2     # seconds between checks while waking
+STATUS_INTERVAL = 20  # seconds between background status checks
 
 
 def run_async(func, *args, on_done=None):
-    """Roda func(*args) numa thread e chama on_done(resultado, erro) na thread da interface."""
+    """Run func(*args) in a thread and call on_done(result, error) on the UI thread."""
     def worker():
         try:
             result, error = func(*args), None
-        except Exception as e:  # noqa: BLE001 — mostrado ao usuário
+        except Exception as e:  # noqa: BLE001 — shown to the user
             result, error = None, e
         if on_done:
             GLib.idle_add(lambda: on_done(result, error) and False)
@@ -35,7 +37,7 @@ def run_async(func, *args, on_done=None):
     threading.Thread(target=worker, daemon=True).start()
 
 
-# --- Dados ---------------------------------------------------------------------
+# --- Data ----------------------------------------------------------------------
 
 @dataclass
 class Device:
@@ -60,7 +62,7 @@ class DeviceStore:
         except FileNotFoundError:
             return
         except (OSError, ValueError) as e:
-            print(f'despertar: não foi possível ler {self.path}: {e}', file=sys.stderr)
+            print(f'despertar: could not read {self.path}: {e}', file=sys.stderr)
             return
         known = {f.name for f in fields(Device)}
         for item in data.get('devices', []):
@@ -93,14 +95,14 @@ class DeviceStore:
         self.save()
 
 
-# --- Linha de computador na tela principal -----------------------------------
+# --- Computer row on the main page -------------------------------------------
 
 class DeviceRow(Adw.ActionRow):
     def __init__(self, window, device):
         super().__init__(activatable=True, use_markup=False)
         self.window = window
         self.device = device
-        self.online = None      # None = desconhecido
+        self.online = None      # None = unknown
         self.waking = False
         self.checking = False
         self.wake_started = 0.0
@@ -111,13 +113,14 @@ class DeviceRow(Adw.ActionRow):
         self.spinner = Adw.Spinner(visible=False)
         self.add_suffix(self.spinner)
 
-        self.wake_button = Gtk.Button(label='Ligar', valign=Gtk.Align.CENTER,
+        # Translators: button that sends the Wake-on-LAN packet
+        self.wake_button = Gtk.Button(label=_('Wake'), valign=Gtk.Align.CENTER,
                                       css_classes=['suggested-action'])
-        self.wake_button.connect('clicked', lambda *_: window.wake(self))
+        self.wake_button.connect('clicked', lambda *_args: window.wake(self))
         self.add_suffix(self.wake_button)
         self.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
 
-        self.connect('activated', lambda *_: window.open_editor(device=self.device))
+        self.connect('activated', lambda *_args: window.open_editor(device=self.device))
         self.refresh()
 
     def refresh(self, detail=None):
@@ -126,9 +129,9 @@ class DeviceRow(Adw.ActionRow):
         if detail:
             state = detail
         elif self.online is True:
-            state = 'Ligado'
+            state = _('On')
         elif self.online is False:
-            state = 'Desligado'
+            state = _('Off')
         else:
             state = None
         parts = [p for p in (state, d.ip, d.mac) if p]
@@ -138,40 +141,41 @@ class DeviceRow(Adw.ActionRow):
             self.status_icon.remove_css_class(css)
         if self.online:
             self.status_icon.add_css_class('success')
-            self.status_icon.set_tooltip_text('Ligado')
+            self.status_icon.set_tooltip_text(_('On'))
         else:
             self.status_icon.add_css_class('dim-label')
-            self.status_icon.set_tooltip_text('Desligado' if self.online is False else None)
+            self.status_icon.set_tooltip_text(_('Off') if self.online is False else None)
 
         self.spinner.set_visible(self.waking)
         self.wake_button.set_visible(not self.waking and not self.online)
 
 
-# --- Diálogo adicionar/editar ------------------------------------------------
+# --- Add/edit dialog ---------------------------------------------------------
 
 class DeviceDialog(Adw.Dialog):
     def __init__(self, window, device=None, prefill=None):
-        super().__init__(title='Editar computador' if device else 'Adicionar computador',
+        super().__init__(title=_('Edit Computer') if device else _('Add Computer'),
                          content_width=440)
         self.window = window
         self.device = device
         src = device or prefill or Device(name='', mac='')
 
         header = Adw.HeaderBar(show_start_title_buttons=False, show_end_title_buttons=False)
-        cancel = Gtk.Button(label='Cancelar')
-        cancel.connect('clicked', lambda *_: self.close())
+        cancel = Gtk.Button(label=_('Cancel'))
+        cancel.connect('clicked', lambda *_args: self.close())
         header.pack_start(cancel)
-        self.save_button = Gtk.Button(label='Salvar', css_classes=['suggested-action'])
+        self.save_button = Gtk.Button(label=_('Save'), css_classes=['suggested-action'])
         self.save_button.connect('clicked', self._on_save)
         header.pack_end(self.save_button)
 
         page = Adw.PreferencesPage()
 
         main = Adw.PreferencesGroup(
-            description='O IP é opcional, mas sem ele não dá para saber quando o computador ligou.')
-        self.name_row = Adw.EntryRow(title='Nome', text=src.name)
-        self.mac_row = Adw.EntryRow(title='Endereço MAC', text=src.mac)
-        self.ip_row = Adw.EntryRow(title='Endereço IP (opcional)', text=src.ip)
+            description=_('The IP address is optional, but without it there is no way '
+                          'to know when the computer is on.'))
+        self.name_row = Adw.EntryRow(title=_('Name'), text=src.name)
+        self.mac_row = Adw.EntryRow(title=_('MAC Address'), text=src.mac)
+        self.ip_row = Adw.EntryRow(title=_('IP Address (optional)'), text=src.ip)
         for row in (self.name_row, self.mac_row, self.ip_row):
             main.add(row)
         page.add(main)
@@ -183,12 +187,12 @@ class DeviceDialog(Adw.Dialog):
         self.warning.add(self.warning_row)
         page.add(self.warning)
 
-        advanced = Adw.PreferencesGroup(title='Avançado')
-        self.broadcast_row = Adw.EntryRow(title='Endereço de broadcast (opcional)',
+        advanced = Adw.PreferencesGroup(title=_('Advanced'))
+        self.broadcast_row = Adw.EntryRow(title=_('Broadcast Address (optional)'),
                                           text=src.broadcast)
         self.port_row = Adw.SpinRow.new_with_range(1, 65535, 1)
-        self.port_row.set_title('Porta UDP')
-        self.port_row.set_subtitle('Normalmente 9 ou 7')
+        self.port_row.set_title(_('UDP Port'))
+        self.port_row.set_subtitle(_('Usually 9 or 7'))
         self.port_row.set_value(src.port)
         advanced.add(self.broadcast_row)
         advanced.add(self.port_row)
@@ -196,14 +200,15 @@ class DeviceDialog(Adw.Dialog):
 
         if device:
             danger = Adw.PreferencesGroup()
-            remove = Adw.ButtonRow(title='Remover computador', css_classes=['destructive-action'])
+            remove = Adw.ButtonRow(title=_('Remove Computer'),
+                                   css_classes=['destructive-action'])
             remove.connect('activated', self._on_remove)
             danger.add(remove)
             page.add(danger)
 
         for row in (self.name_row, self.mac_row, self.ip_row, self.broadcast_row):
             row.connect('changed', self._validate)
-            row.connect('entry-activated', lambda *_: self._on_save())
+            row.connect('entry-activated', lambda *_args: self._on_save())
 
         view = Adw.ToolbarView(content=page)
         view.add_top_bar(header)
@@ -215,7 +220,7 @@ class DeviceDialog(Adw.Dialog):
     def _mark(row, ok):
         (row.remove_css_class if ok else row.add_css_class)('error')
 
-    def _validate(self, *_):
+    def _validate(self, *_args):
         name = self.name_row.get_text().strip()
         mac_text = self.mac_row.get_text().strip()
         ip = self.ip_row.get_text().strip()
@@ -231,11 +236,12 @@ class DeviceDialog(Adw.Dialog):
 
         warning = None
         if mac and network.is_randomized_mac(mac):
-            warning = ('Este MAC parece ser aleatório (privado). Ele pode mudar, e o '
-                       'Wake-on-LAN costuma funcionar só pela placa de rede com cabo.')
+            warning = _('This looks like a random (private) MAC address. It may change, '
+                        'and Wake-on-LAN usually only works over a wired network card.')
         other = self.window.store.find_by_mac(mac) if mac else None
         if other and (not self.device or other.id != self.device.id):
-            warning = f'Este MAC já está salvo como “{other.name}”.'
+            warning = _('This MAC address is already saved as “{name}”.').format(
+                name=other.name)
         self.warning.set_visible(bool(warning))
         self.warning_row.set_title(warning or '')
 
@@ -243,7 +249,7 @@ class DeviceDialog(Adw.Dialog):
         self.save_button.set_sensitive(valid)
         return valid
 
-    def _on_save(self, *_):
+    def _on_save(self, *_args):
         if not self._validate():
             return
         device = Device(
@@ -258,11 +264,12 @@ class DeviceDialog(Adw.Dialog):
         self.window.save_device(device)
         self.close()
 
-    def _on_remove(self, *_):
-        alert = Adw.AlertDialog(heading=f'Remover “{self.device.name}”?',
-                                body='Você pode adicioná-lo de novo depois.')
-        alert.add_response('cancel', 'Cancelar')
-        alert.add_response('remove', 'Remover')
+    def _on_remove(self, *_args):
+        alert = Adw.AlertDialog(
+            heading=_('Remove “{name}”?').format(name=self.device.name),
+            body=_('You can add it again later.'))
+        alert.add_response('cancel', _('Cancel'))
+        alert.add_response('remove', _('Remove'))
         alert.set_response_appearance('remove', Adw.ResponseAppearance.DESTRUCTIVE)
         alert.set_close_response('cancel')
 
@@ -275,24 +282,24 @@ class DeviceDialog(Adw.Dialog):
         alert.present(self)
 
 
-# --- Procurar na rede --------------------------------------------------------
+# --- Search the network ------------------------------------------------------
 
 class ScanPage(Adw.NavigationPage):
     def __init__(self, window):
-        super().__init__(title='Procurar na rede', tag='scan')
+        super().__init__(title=_('Search Network'), tag='scan')
         self.window = window
         self.scanning = False
 
         header = Adw.HeaderBar()
         self.refresh_button = Gtk.Button(icon_name='view-refresh-symbolic',
-                                         tooltip_text='Procurar novamente')
-        self.refresh_button.connect('clicked', lambda *_: self.start())
+                                         tooltip_text=_('Search Again'))
+        self.refresh_button.connect('clicked', lambda *_args: self.start())
         header.pack_end(self.refresh_button)
 
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
 
-        self.loading = Adw.StatusPage(title='Procurando aparelhos…',
-                                      description='Isso leva alguns segundos.')
+        self.loading = Adw.StatusPage(title=_('Searching for Devices…'),
+                                      description=_('This takes a few seconds.'))
         self.loading.set_paintable(Adw.SpinnerPaintable.new(self.loading))
         self.stack.add_named(self.loading, 'loading')
 
@@ -319,25 +326,27 @@ class ScanPage(Adw.NavigationPage):
         self.scanning = False
         self.refresh_button.set_sensitive(True)
         if error:
-            self.message.set_title('Não foi possível procurar')
+            self.message.set_title(_('Could Not Search'))
             self.message.set_description(str(error))
             self.stack.set_visible_child_name('message')
             return
         if not result.hosts:
-            self.message.set_title('Nenhum aparelho encontrado')
-            self.message.set_description('Verifique se o computador está ligado e conectado '
-                                         'à mesma rede, e tente de novo.')
+            self.message.set_title(_('No Devices Found'))
+            self.message.set_description(_('Make sure the computer is on and connected to '
+                                           'the same network, then try again.'))
             self.stack.set_visible_child_name('message')
             return
 
         if self.results_group:
             self.results.remove(self.results_group)
         nets = ', '.join(f'{n.network} ({n.iface})' for n in result.networks)
+        count = len(result.hosts)
         self.results_group = Adw.PreferencesGroup(
-            title=f'{len(result.hosts)} aparelhos em {nets}',
-            description='O computador precisa estar ligado para aparecer aqui. Toque nele '
-                        'para salvar. Prefira o endereço da conexão com cabo: o Wake-on-LAN '
-                        'normalmente não funciona pelo Wi-Fi.')
+            title=ngettext('{count} device on {networks}', '{count} devices on {networks}',
+                           count).format(count=count, networks=nets),
+            description=_('The computer must be on to show up here. Select it to save it. '
+                          'Prefer the address of the wired connection: Wake-on-LAN usually '
+                          'does not work over Wi-Fi.'))
         for host in result.hosts:
             self.results_group.add(self._host_row(host))
         self.results.add(self.results_group)
@@ -354,19 +363,19 @@ class ScanPage(Adw.NavigationPage):
         saved = self.window.store.find_by_mac(host.mac)
         tags = []
         if saved:
-            tags.append('Salvo')
+            tags.append(_('Saved'))
         if host.is_gateway:
-            tags.append('Roteador')
+            tags.append(_('Router'))
         if host.randomized_mac:
-            tags.append('MAC aleatório')
+            tags.append(_('Random MAC'))
         if not host.answered_ping:
-            tags.append('Sem ping')
+            tags.append(_('No Ping'))
         if tags:
             row.add_suffix(Gtk.Label(label=' · '.join(tags), css_classes=['dim-label', 'caption'],
                                      valign=Gtk.Align.CENTER))
         row.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
 
-        def on_activated(*_):
+        def on_activated(*_args):
             if saved:
                 self.window.open_editor(device=saved)
             else:
@@ -377,7 +386,7 @@ class ScanPage(Adw.NavigationPage):
         return row
 
 
-# --- Janela principal ---------------------------------------------------------
+# --- Main window -----------------------------------------------------------------
 
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app):
@@ -392,8 +401,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.set_content(self.toasts)
         self.nav.add(self._build_main_page())
 
-        for name, callback in (('add-device', lambda *_: self.open_editor()),
-                               ('scan', lambda *_: self.open_scan())):
+        for name, callback in (('add-device', lambda *_args: self.open_editor()),
+                               ('scan', lambda *_args: self.open_scan())):
             action = Gio.SimpleAction.new(name, None)
             action.connect('activate', callback)
             self.add_action(action)
@@ -409,34 +418,34 @@ class MainWindow(Adw.ApplicationWindow):
     def _build_main_page(self):
         header = Adw.HeaderBar()
         add_menu = Gio.Menu()
-        add_menu.append('Procurar na rede', 'win.scan')
-        add_menu.append('Adicionar manualmente', 'win.add-device')
+        add_menu.append(_('Search Network'), 'win.scan')
+        add_menu.append(_('Add Manually'), 'win.add-device')
         header.pack_start(Gtk.MenuButton(icon_name='list-add-symbolic', menu_model=add_menu,
-                                         tooltip_text='Adicionar computador'))
+                                         tooltip_text=_('Add Computer')))
         main_menu = Gio.Menu()
-        main_menu.append('Sobre o Despertar', 'app.about')
+        main_menu.append(_('About Despertar'), 'app.about')
         header.pack_end(Gtk.MenuButton(icon_name='open-menu-symbolic', menu_model=main_menu,
-                                       primary=True, tooltip_text='Menu principal'))
+                                       primary=True, tooltip_text=_('Main Menu')))
 
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
 
         empty = Adw.StatusPage(
-            icon_name=APP_ID, title='Nenhum computador',
-            description='Adicione um computador pelo endereço MAC para ligá-lo pela rede, '
-                        'ou procure os aparelhos conectados ao seu roteador.')
+            icon_name=APP_ID, title=_('No Computers'),
+            description=_('Add a computer by its MAC address to wake it over the network, '
+                          'or search for the devices connected to your router.'))
         buttons = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
                           halign=Gtk.Align.CENTER)
-        buttons.append(Gtk.Button(label='Procurar na rede', action_name='win.scan',
+        buttons.append(Gtk.Button(label=_('Search Network'), action_name='win.scan',
                                   css_classes=['pill', 'suggested-action']))
-        buttons.append(Gtk.Button(label='Adicionar manualmente', action_name='win.add-device',
+        buttons.append(Gtk.Button(label=_('Add Manually'), action_name='win.add-device',
                                   css_classes=['pill']))
         empty.set_child(buttons)
         self.stack.add_named(empty, 'empty')
 
         page = Adw.PreferencesPage()
         self.group = Adw.PreferencesGroup(
-            title='Computadores',
-            description='Precisam estar na mesma rede, com o Wake-on-LAN ativado.')
+            title=_('Computers'),
+            description=_('They must be on the same network, with Wake-on-LAN enabled.'))
         page.add(self.group)
         self.stack.add_named(page, 'list')
 
@@ -444,7 +453,7 @@ class MainWindow(Adw.ApplicationWindow):
         view.add_top_bar(header)
         return Adw.NavigationPage(title='Despertar', child=view, tag='main')
 
-    # lista
+    # list
 
     def _add_row(self, device):
         row = DeviceRow(self, device)
@@ -466,7 +475,7 @@ class MainWindow(Adw.ApplicationWindow):
             row.refresh()
         else:
             row = self._add_row(device)
-            self.toast(f'“{device.name}” adicionado')
+            self.toast(_('“{name}” added').format(name=device.name))
         self._update_stack()
         self._check(row)
         if self.nav.get_visible_page().get_tag() == 'scan':
@@ -479,7 +488,7 @@ class MainWindow(Adw.ApplicationWindow):
             row.waking = False
             self.group.remove(row)
         self._update_stack()
-        self.toast(f'“{device.name}” removido')
+        self.toast(_('“{name}” removed').format(name=device.name))
 
     def open_editor(self, device=None, prefill=None):
         DeviceDialog(self, device=device, prefill=prefill).present(self)
@@ -495,13 +504,13 @@ class MainWindow(Adw.ApplicationWindow):
     def toast(self, text):
         self.toasts.add_toast(Adw.Toast(title=text, timeout=4))
 
-    # ligar e acompanhar
+    # wake and follow
 
     def wake(self, row):
         device = row.device
         row.waking = True
         row.wake_started = time.monotonic()
-        row.refresh('Enviando pacote…')
+        row.refresh(_('Sending packet…'))
         run_async(network.wake, device.mac, device.ip, device.broadcast, device.port,
                   on_done=lambda _sent, error: self._on_sent(row, error))
 
@@ -515,12 +524,13 @@ class MainWindow(Adw.ApplicationWindow):
         if error:
             row.waking = False
             row.refresh()
-            self.toast(f'Não foi possível enviar o pacote: {error}')
+            self.toast(_('Could not send the packet: {error}').format(error=error))
             return
         if not row.device.ip:
             row.waking = False
             row.refresh()
-            self.toast(f'Pacote enviado para “{name}”. Informe o IP para acompanhar se ligou.')
+            self.toast(_('Packet sent to “{name}”. Add its IP address to know when it is on.')
+                       .format(name=name))
             return
         self._poll(row)
 
@@ -532,11 +542,15 @@ class MainWindow(Adw.ApplicationWindow):
             row.waking = False
             row.online = False
             row.refresh()
-            self.notify(row.device, f'“{row.device.name}” não respondeu',
-                        f'O pacote foi enviado, mas não houve resposta em '
-                        f'{WAKE_TIMEOUT // 60} minutos.')
+            minutes = WAKE_TIMEOUT // 60
+            self.notify(row.device,
+                        _('“{name}” did not respond').format(name=row.device.name),
+                        ngettext('The packet was sent, but there was no response '
+                                 'within {minutes} minute.',
+                                 'The packet was sent, but there was no response '
+                                 'within {minutes} minutes.', minutes).format(minutes=minutes))
             return False
-        row.refresh(f'Ligando… {elapsed} s')
+        row.refresh(_('Waking… {seconds} s').format(seconds=elapsed))
         run_async(network.is_up, row.device.ip,
                   on_done=lambda up, _error: self._on_poll(row, up))
         return False
@@ -549,13 +563,16 @@ class MainWindow(Adw.ApplicationWindow):
             row.waking = False
             row.online = True
             row.refresh()
-            self.notify(row.device, f'“{row.device.name}” está ligado',
-                        f'Respondeu em {row.device.ip} depois de {elapsed} segundos.')
+            self.notify(row.device,
+                        _('“{name}” is on').format(name=row.device.name),
+                        ngettext('Responded at {ip} after {seconds} second.',
+                                 'Responded at {ip} after {seconds} seconds.',
+                                 elapsed).format(ip=row.device.ip, seconds=elapsed))
         else:
             GLib.timeout_add_seconds(POLL_INTERVAL, self._poll, row)
 
     def notify(self, device, title, body):
-        """Toast com a janela em foco; notificação do sistema se estiver em segundo plano."""
+        """Toast when the window is focused; system notification when in the background."""
         if self.is_active():
             self.toast(title)
         else:
@@ -563,7 +580,7 @@ class MainWindow(Adw.ApplicationWindow):
             notification.set_body(body)
             self.get_application().send_notification(f'wake-{device.id}', notification)
 
-    # status em segundo plano
+    # background status
 
     def _check(self, row):
         if row.waking or row.checking or not row.device.ip:
@@ -584,14 +601,14 @@ class MainWindow(Adw.ApplicationWindow):
             self._check(row)
         return GLib.SOURCE_CONTINUE
 
-    def _on_close(self, *_):
+    def _on_close(self, *_args):
         if self._status_source:
             GLib.source_remove(self._status_source)
             self._status_source = 0
         return False
 
 
-# --- Aplicativo -----------------------------------------------------------------
+# --- Application -------------------------------------------------------------------
 
 class Application(Adw.Application):
     def __init__(self):
@@ -605,7 +622,7 @@ class Application(Adw.Application):
         self.set_accels_for_action('win.scan', ['<Control>f'])
         self.set_accels_for_action('win.add-device', ['<Control>n'])
         self.store = DeviceStore()
-        for name, callback in (('about', self._on_about), ('quit', lambda *_: self.quit())):
+        for name, callback in (('about', self._on_about), ('quit', lambda *_args: self.quit())):
             action = Gio.SimpleAction.new(name, None)
             action.connect('activate', callback)
             self.add_action(action)
@@ -614,12 +631,16 @@ class Application(Adw.Application):
         window = self.get_active_window() or MainWindow(self)
         window.present()
 
-    def _on_about(self, *_):
+    def _on_about(self, *_args):
         about = Adw.AboutDialog(
             application_name='Despertar',
             application_icon=APP_ID,
+            developer_name='hhsaraiv',
             version=VERSION,
-            comments='Liga computadores pela rede com Wake-on-LAN e avisa quando eles respondem.',
+            website='https://github.com/hhsaraiv/despertar',
+            issue_url='https://github.com/hhsaraiv/despertar/issues',
+            comments=_('Wakes computers over the network with Wake-on-LAN and tells you '
+                       'when they respond.'),
             license_type=Gtk.License.GPL_3_0,
         )
         about.present(self.get_active_window())
