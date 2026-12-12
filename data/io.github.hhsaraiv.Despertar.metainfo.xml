@@ -42,6 +42,11 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="1.0.1" date="2026-12-12">
+      <description>
+        <p>Adiciona capturas de tela.</p>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-12-12"/>
   </releases>
 </component>
