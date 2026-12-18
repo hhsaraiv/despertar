@@ -45,8 +45,8 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <branding>
-    <color type="primary" scheme_preference="light">#99c1f1</color>
-    <color type="primary" scheme_preference="dark">#1a5fb4</color>
+    <color type="primary" scheme_preference="light">#dc8add</color>
+    <color type="primary" scheme_preference="dark">#613583</color>
   </branding>
   <requires>
     <display_length compare="ge">360</display_length>
@@ -57,6 +57,12 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="1.1.1" date="2026-12-17">
+      <description>
+        <p>New app icon.</p>
+        <p xml:lang="pt-BR">Novo ícone do aplicativo.</p>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-12-12">
       <description>
         <p>English interface with Brazilian Portuguese translation.</p>

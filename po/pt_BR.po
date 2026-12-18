@@ -3,7 +3,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: despertar 1.1.0\n"
+"Project-Id-Version: despertar 1.1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/hhsaraiv/despertar/issues\n"
 "PO-Revision-Date: 2026-12-12 15:30+0000\n"
 "Last-Translator: hhsaraiv\n"

@@ -18,7 +18,7 @@ from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 from . import network  # noqa: E402
 
 APP_ID = 'io.github.hhsaraiv.Despertar'
-VERSION = '1.1.0'
+VERSION = '1.1.1'
 WAKE_TIMEOUT = 120    # seconds to wait for the computer to answer
 POLL_INTERVAL = 2     # seconds between checks while waking
 STATUS_INTERVAL = 20  # seconds between background status checks
