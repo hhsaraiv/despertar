@@ -1,14 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#62a0ea"/>
-      <stop offset="1" stop-color="#1c71d8"/>
+    <linearGradient id="face" x1="16" y1="12" x2="112" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6d3a92"/>
+      <stop offset="1" stop-color="#4f2a72"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="18" x2="0" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f8e45c"/>
+      <stop offset="1" stop-color="#ffa348"/>
     </linearGradient>
   </defs>
-  <rect x="12" y="16" width="104" height="100" rx="20" fill="#1a5fb4"/>
-  <rect x="12" y="12" width="104" height="100" rx="20" fill="url(#bg)"/>
-  <g fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round">
-    <path d="M44.5 42.5 A28 28 0 1 0 83.5 42.5"/>
-    <path d="M64 30 V62"/>
+  <!-- base -->
+  <rect x="16" y="16" width="96" height="96" rx="16" fill="#3b1f55"/>
+  <!-- face -->
+  <rect x="16" y="12" width="96" height="96" rx="16" fill="url(#face)"/>
+  <!-- waves -->
+  <g fill="none" stroke="url(#gold)">
+    <circle cx="64" cy="60" r="41" stroke-width="2"/>
+    <circle cx="64" cy="60" r="35" stroke-width="2.5"/>
+    <circle cx="64" cy="60" r="29" stroke-width="2.5"/>
+    <circle cx="64" cy="60" r="23" stroke-width="3"/>
+  </g>
+  <!-- power symbol -->
+  <g fill="none" stroke="#f6d32d" stroke-width="4" stroke-linecap="round">
+    <path d="M 64 44 V 57"/>
+    <path d="M 57.7 50 A 11.8 11.8 0 0 0 56.9 69.4"/>
+    <path d="M 70.3 50 A 11.8 11.8 0 0 1 71.1 69.4"/>
+  </g>
+  <!-- network -->
+  <g fill="#f6d32d">
+    <rect x="61" y="63.5" width="6" height="4.5" rx="1"/>
+    <rect x="63.4" y="68" width="1.2" height="4"/>
+    <rect x="56.9" y="71.4" width="14.2" height="1.2"/>
+    <rect x="56.9" y="71.4" width="1.2" height="3"/>
+    <rect x="63.4" y="71.4" width="1.2" height="3"/>
+    <rect x="69.9" y="71.4" width="1.2" height="3"/>
+    <rect x="54.5" y="74" width="6" height="4.5" rx="1"/>
+    <rect x="61" y="74" width="6" height="4.5" rx="1"/>
+    <rect x="67.5" y="74" width="6" height="4.5" rx="1"/>
   </g>
 </svg>
